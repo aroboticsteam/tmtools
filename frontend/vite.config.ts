@@ -14,8 +14,9 @@ import { defineConfig } from 'vite'
 const backendTarget = process.env.VITE_API_BASE_URL || 'http://localhost:8000'
 
 export default defineConfig({
-  // The GitHub Pages demo (VITE_DEMO=true) is served from /tmtools/; everything else from the root.
-  base: process.env.VITE_DEMO === 'true' ? '/tmtools/' : '/',
+  // Everything is served from the root, including the GitHub Pages demo on its custom domain.
+  // Set VITE_BASE=/tmtools/ to build the demo for the project URL (https://<org>.github.io/tmtools/).
+  base: process.env.VITE_BASE || '/',
   plugins: [react()],
   test: {
     environment: 'jsdom',
