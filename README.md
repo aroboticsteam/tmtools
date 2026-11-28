@@ -8,7 +8,7 @@ VEX Tournament Manager (TM) and turns match events into things that happen in
 the venue: lights, camera switching, OBS scenes, music, instant replays, team
 and audience displays, and phone notifications.
 
-**[Try the live demo](https://aroboticsteam.github.io/tmtools/)**. It runs
+**[Try the live demo](https://tmtools-demo.vmd1.dev/)**. It runs
 entirely in your browser against a made-up event with simulated devices.
 Nothing is saved, and a reload resets it.
 
@@ -257,7 +257,7 @@ in `frontend/` and copy `frontend/dist/` to `backend/static/frontend/`.
 
 ```bash
 cd frontend
-npm run build:demo       # static site in frontend/dist, served from /tmtools/
+npm run build:demo       # static site in frontend/dist, served from the root; set VITE_BASE=/tmtools/ for a project-page URL
 ```
 
 This builds the same app with `VITE_DEMO=true`, which swaps the backend for a
