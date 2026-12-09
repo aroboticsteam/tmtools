@@ -95,8 +95,22 @@ jobs:
           target: ${{ matrix.component }}
           platforms: ${{ matrix.platform }}
           push: false
+          load: true
+          tags: tmtools-ci:${{ matrix.component }}
           cache-from: type=gha,scope=${{ matrix.component }}-${{ matrix.platform }}
           cache-to: type=gha,mode=max,scope=${{ matrix.component }}-${{ matrix.platform }}
+
+      # The image's integrity check (tools/image-integrity/) must pass on the image as built and must
+      # refuse a container whose files were changed.
+      - name: Check the image integrity record (PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          img=tmtools-ci:${{ matrix.component }}
+          docker run --rm --entrypoint /opt/tmtools-integrity/integrity.sh "$img" verify
+          if [ "${{ matrix.component }}" = backend ]; then victim=/app/backend/main.py; else victim=/usr/share/nginx/html/index.html; fi
+          if docker run --rm --user root --entrypoint sh "$img" -c "echo tampered >> $victim && /opt/tmtools-integrity/integrity.sh verify"; then
+            echo "::error::a modified file was not detected"; exit 1
+          fi
 
       # Push by digest (not by tag) — each arch's build pushes an
       # untagged, platform-specific image; the merge job below combines
