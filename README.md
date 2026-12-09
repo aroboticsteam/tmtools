@@ -214,6 +214,25 @@ The `frontend` image only serves the SPA. A reverse proxy must send `/api`,
 everything else to the frontend, so the browser sees a single origin.
 [`frontend/nginx.conf`](frontend/nginx.conf) documents the routes.
 
+## Image integrity
+
+Both images check their own files before they start. At build time the Dockerfile records a SHA-256 of
+every file the container runs (the app, Python and its packages, the served frontend). At start,
+`/opt/tmtools-integrity/integrity.sh verify` compares them and refuses to start, naming the files, if any was
+modified, deleted or added. The backend image does this in its default entrypoint. A Compose file that replaces
+the entrypoint must run the check itself, for example:
+
+```yaml
+    entrypoint: ["sh", "-c", "/opt/tmtools-integrity/integrity.sh verify && exec uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 1"]
+```
+
+The check takes a couple of seconds. `TMTOOLS_INTEGRITY=warn` logs a failure and starts anyway. The code in the
+backend image is owned by root and not writable by the app user.
+
+This catches changed files in an otherwise unchanged image. It cannot protect against an attacker who replaces
+the whole image, so pin the image by digest (`image: ghcr.io/aroboticsteam/tmtools:backend@sha256:...`) and
+verify its cosign signature before running it.
+
 ## Building from source
 
 ### Docker images
