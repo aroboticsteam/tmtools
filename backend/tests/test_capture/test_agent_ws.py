@@ -86,9 +86,18 @@ def _fresh_redis_pool():
     with a clean pool (test_agent_tool.py does the same)."""
     from backend.core.redis import redis_client
 
-    asyncio.run(redis_client.connection_pool.disconnect())
+    def reset_pool() -> None:
+        # Sockets from the TestClient's finished event loop can still be open here; closing one of them
+        # then raises "Event loop is closed" (seen as a teardown error on a loaded CI runner). The test
+        # itself has passed by then and the next test resets the pool again, so ignore it.
+        try:
+            asyncio.run(redis_client.connection_pool.disconnect())
+        except RuntimeError:
+            pass
+
+    reset_pool()
     yield
-    asyncio.run(redis_client.connection_pool.disconnect())
+    reset_pool()
 
 
 def test_agent_rejects_missing_or_underprivileged_key():
